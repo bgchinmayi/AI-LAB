@@ -1,0 +1,70 @@
+# First Order Logic - Resolution
+# Prove: John likes peanuts
+print("BG CHINMAYI 1WA24CS078")
+print("========== KNOWLEDGE BASE ==========")
+
+KB = [
+    {"~Food(x)", "Likes(John,x)"},
+    {"Food(Apple)"},
+    {"Food(Vegetables)"},
+    {"~Eats(x,y)", "Killed(x)", "Food(y)"},
+    {"Eats(Anil,Peanuts)"},
+    {"Alive(Anil)"},
+    {"~Eats(Anil,z)", "Eats(Harry,z)"},
+    {"~Alive(x)", "~Killed(x)"},
+    {"Killed(x)", "Alive(x)"}
+]
+
+for i, clause in enumerate(KB, 1):
+    print(f"C{i} = {' OR '.join(sorted(clause))}")
+
+print("\n========== NEGATED QUERY ==========")
+
+query = {"~Likes(John,Peanuts)"}
+print("C10 =", " OR ".join(query))
+
+print("\n========== RESOLUTION STEPS ==========")
+
+def show_step(number, c1, c2, substitution, result):
+    print(f"\nStep {number}:")
+    print("Clause 1:", " OR ".join(sorted(c1)))
+    print("Clause 2:", " OR ".join(sorted(c2)))
+    print("Unification:", substitution)
+    print("Resolvent:", " OR ".join(sorted(result))
+          if result else "EMPTY CLAUSE (□)")
+
+# Step 1: C4 and C5
+r1 = {"Killed(Anil)", "Food(Peanuts)"}
+show_step(1, KB[3], KB[4],
+          "x = Anil, y = Peanuts", r1)
+
+# Step 2: C8 and C6
+r2 = {"~Killed(Anil)"}
+show_step(2, KB[7], KB[5],
+          "x = Anil", r2)
+
+# Step 3: Resolve r1 and r2
+r3 = {"Food(Peanuts)"}
+show_step(3, r1, r2,
+          "Killed(Anil) and ~Killed(Anil) cancel", r3)
+
+# Step 4: Resolve C1 and r3
+r4 = {"Likes(John,Peanuts)"}
+show_step(4, KB[0], r3,
+          "x = Peanuts", r4)
+
+# Step 5: Resolve with negated query
+r5 = set()
+show_step(5, r4, query,
+          "Likes(John,Peanuts) and "
+          "~Likes(John,Peanuts) cancel", r5)
+
+print("\n========== FINAL RESULT ==========")
+
+if not r5:
+    print("Empty clause obtained: □")
+    print("Contradiction found!")
+    print("QUERY PROVED SUCCESSFULLY")
+    print("John likes peanuts.")
+else:
+    print("Query not proved.")
